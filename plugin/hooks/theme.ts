@@ -71,6 +71,7 @@ export type Style = {
   scriptStyle: 'frame' | 'rail' | 'bar' | 'chip'
   pieStyle: 'round' | 'bars'
   imageRows: number
+  proseWidth: number
   highlightNumbers: boolean
   surfaces?: RenderSurface[]
   highlightPaths: boolean
@@ -178,6 +179,7 @@ export const resolveStyle = (options: PluginOptions): Style => {
     scriptStyle: pick(options.scriptStyle, ['frame', 'rail', 'bar', 'chip'] as const, 'frame'),
     pieStyle: pick(options.pieStyle, ['round', 'bars'] as const, 'round'),
     imageRows: { small: 20, medium: 40, large: 60 }[pick(options.imageSize, ['small', 'medium', 'large'] as const, 'small')],
+    proseWidth: Number(pick(options.proseWidth, ['off', '60', '72', '80', '100', '120'] as const, 'off')) || 0,
     highlightNumbers: options.highlightNumbers !== false,
     surfaces: surfacesOf(options.surfaces),
     highlightPaths: options.highlightPaths !== false,

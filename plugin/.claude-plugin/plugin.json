@@ -564,6 +564,13 @@
       "default": "round",
       "options": ["round", "bars"]
     },
+    "proseWidth": {
+      "type": "string",
+      "title": "Prose width",
+      "description": "The widest a paragraph or list draws, in columns, like Claude Code's maxProseWidth. Tables, code and diagrams keep the full terminal width. off: the full width.",
+      "default": "off",
+      "options": ["off", "60", "72", "80", "100", "120"]
+    },
     "imageSize": {
       "type": "string",
       "title": "Image size",

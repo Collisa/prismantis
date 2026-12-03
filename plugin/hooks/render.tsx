@@ -1746,6 +1746,8 @@ const copyLabel = (style: Style, block: Block, art: unknown): string | undefined
   return art === undefined ? undefined : '⧉ source'
 }
 
+const proseCap = (style: Style, columns: number): number => (style.proseWidth > 0 ? Math.min(columns, style.proseWidth) : columns)
+
 export const renderBlocks = (el: ElementTable, style: Style, blocks: Block[], columns: number, drawn: Drawn = new Map(), copy?: CopyButton, fold?: Fold, tip?: Tip): RenderElement[] => {
   const { Box, Text } = el
   const t = style.theme
@@ -1793,8 +1795,13 @@ export const renderBlocks = (el: ElementTable, style: Style, blocks: Block[], co
     switch (block.kind) {
       case 'heading':
         return renderHeading(el, style, block, key)
-      case 'paragraph':
-        return drawn.get(b)?.element ?? renderParagraph(el, style, block, columns, key, tip)
+      case 'paragraph': {
+        const done = drawn.get(b)?.element
+        if (done) return done
+        const measure = proseCap(style, columns)
+        const para = renderParagraph(el, style, block, measure, key, tip)
+        return measure < columns ? <Box key={key} width={measure}>{para}</Box> : para
+      }
       case 'quote':
         return renderQuote(el, style, block, beside(b), key, copy, fold, tip)
       case 'alert':
@@ -1828,8 +1835,11 @@ export const renderBlocks = (el: ElementTable, style: Style, blocks: Block[], co
           </Box>
         )
       }
-      case 'list':
-        return renderList(el, style, block, room(b), key, copy, fold, tip)
+      case 'list': {
+        const measure = proseCap(style, room(b))
+        const list = renderList(el, style, block, measure, key, copy, fold, tip)
+        return measure < room(b) ? <Box key={key} width={measure}>{list}</Box> : list
+      }
       case 'table':
         return renderTable(el, style, block, room(b), key, rtlTables[b]!, tip)
       case 'notes':
